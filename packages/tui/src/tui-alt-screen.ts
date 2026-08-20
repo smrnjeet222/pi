@@ -46,6 +46,7 @@ import {
 	SOFT_WRAP_BREAK_MARKER,
 	SOFT_WRAP_SPACE_MARKER,
 	sliceByColumn,
+	stripSoftWrapMarkers,
 	stripTerminalSequences,
 	visibleWidth,
 } from "./utils.ts";
@@ -315,7 +316,9 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 		} else {
 			const width = Math.max(1, this.terminal.columns);
 			const documentLines = this.render(width).map((line) => line.replace(OSC133_ZONE_PREFIX, ""));
-			this.lastDocument = this.applyLineResets(documentLines.map((line) => line.replaceAll(CURSOR_MARKER, ""))).map(
+			this.lastDocument = this.applyLineResets(
+				documentLines.map((line) => stripSoftWrapMarkers(line.replaceAll(CURSOR_MARKER, ""))),
+			).map(
 				(line) => (isImageLine(line) || visibleWidth(line) <= width ? line : sliceByColumn(line, 0, width, true)),
 			);
 			let buffer = `${BEGIN_SYNCHRONIZED_OUTPUT}${EXIT_ALT_SCREEN}${DISABLE_AUTOWRAP}`;
@@ -1320,7 +1323,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 
 		for (let row = 0; row < height; row++) {
 			if (!fullRedraw && !imagesNeedRedraw && screen[row] === this.previousScreen[row]) continue;
-			buffer += `\x1b[${row + 1};1H\x1b[2K${preparedKittyScreen.lines[row] ?? ""}`;
+			buffer += `\x1b[${row + 1};1H\x1b[2K${stripSoftWrapMarkers(preparedKittyScreen.lines[row] ?? "")}`;
 		}
 
 		if (cursorPos) {

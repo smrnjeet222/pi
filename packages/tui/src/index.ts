@@ -142,6 +142,7 @@ export {
 	SOFT_WRAP_BREAK_MARKER,
 	SOFT_WRAP_SPACE_MARKER,
 	sliceByColumn,
+	stripSoftWrapMarkers,
 	stripTerminalSequences,
 	truncateToWidth,
 	visibleWidth,

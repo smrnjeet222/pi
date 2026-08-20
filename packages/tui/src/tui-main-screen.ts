@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { deleteKittyImage, isImageLine } from "./terminal-image.ts";
 import { type TUI, TuiBase, type TuiStopOptions } from "./tui.ts";
-import { visibleWidth } from "./utils.ts";
+import { stripSoftWrapMarkers, visibleWidth } from "./utils.ts";
 
 const KITTY_SEQUENCE_PREFIX = "\x1b_G";
 
@@ -200,6 +200,10 @@ export class TuiMainScreen extends TuiBase implements TUI {
 		if (this.hasOverlayEntries) {
 			newLines = this.compositeOverlays(newLines, width, height);
 		}
+
+		// Soft-wrap markers are only meaningful to the alt-screen copy-selection path; strip
+		// them here so they never reach the real terminal.
+		newLines = newLines.map(stripSoftWrapMarkers);
 
 		// Extract cursor position before applying line resets (marker must be found first)
 		const cursorPos = this.extractCursorPosition(newLines, height);

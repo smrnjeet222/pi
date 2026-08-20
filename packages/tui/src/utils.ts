@@ -825,6 +825,14 @@ export interface WrapTextOptions {
 	softWrapMarkers?: boolean;
 }
 
+/** Remove soft-wrap markers from a rendered line before it reaches the terminal. */
+export function stripSoftWrapMarkers(line: string): string {
+	if (!line.includes(SOFT_WRAP_SPACE_MARKER) && !line.includes(SOFT_WRAP_BREAK_MARKER)) {
+		return line;
+	}
+	return line.replaceAll(SOFT_WRAP_SPACE_MARKER, "").replaceAll(SOFT_WRAP_BREAK_MARKER, "");
+}
+
 /**
  * Wrap text with ANSI codes preserved.
  *
